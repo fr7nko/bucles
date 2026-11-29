@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robot Bucles</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7ee;--grid:#dbe5d0;--ink:#1b2a49;--soft:#5b6b8c;--card:#fff;--hl:#ffd23f;--ok:#1f8a4c;--okbg:#dff3e6;--bad:#c8372d;--badbg:#fbe3e0;--line:#c9d3e6;--code:#142038;--codeink:#e9f0ff;--cell:#eef2fa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1726;--grid:#18233a;--ink:#e8eefc;--soft:#98a6c6;--card:#17223a;--ok:#5fd68f;--okbg:#14382a;--bad:#ff8a80;--badbg:#44201f;--line:#2c3b5c;--code:#0a111f;--cell:#1e2b47}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1726;--grid:#18233a;--ink:#e8eefc;--soft:#98a6c6;--card:#17223a;--ok:#5fd68f;--okbg:#14382a;--bad:#ff8a80;--badbg:#44201f;--line:#2c3b5c;--code:#0a111f;--cell:#1e2b47}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:2rem;font-weight:800;margin:8px 0 4px;letter-spacing:-.02em}
+h1 span{background:var(--hl);color:#1b2a49;padding:0 .25em;border-radius:4px}
+h2{margin:0 0 4px;font-size:1.35rem}
+p{margin:0 0 12px}
+.sub{color:var(--soft)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pills{display:flex;gap:6px}
+.pill{width:34px;height:34px;padding:0;border-radius:50%;font-weight:700;min-height:34px}
+.pill.cur{background:var(--ink);color:var(--bg)}
+.pill.win{background:var(--okbg);border-color:var(--ok)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:18px;box-shadow:5px 5px 0 var(--ink)}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;min-height:44px}
+button:hover:not(:disabled){background:var(--hl);color:#1b2a49}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+.primary{background:var(--ink);color:var(--bg);font-weight:700}
+.primary:hover:not(:disabled){background:var(--hl);color:#1b2a49}
+.track{display:flex;gap:3px;margin:8px 0 14px}
+.cell{flex:1;max-width:56px;aspect-ratio:1;background:var(--cell);border:2px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.2rem;line-height:1;min-width:0}
+.cell small{font-size:.6rem;color:var(--soft);margin-top:2px;font-family:"JetBrains Mono",monospace}
+.cell.me{border-color:var(--ink);background:var(--hl);color:#1b2a49}
+.cell.me small{color:#1b2a49}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.kinds button{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85rem}
+.kinds button.on{background:var(--ink);color:var(--bg)}
+pre,code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:12px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:0 0 10px;max-width:100%}
+pre button{display:block;background:transparent;color:var(--hl);border:1px dashed var(--soft);margin:3px 0 3px 1.5em;padding:2px 8px;min-height:30px;font:inherit}
+pre button:hover:not(:disabled){background:var(--badbg);color:var(--ink)}
+input.n{width:3.2em;font:inherit;background:var(--code);color:var(--hl);border:2px solid var(--hl);border-radius:6px;padding:0 4px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.82rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.fb{margin:12px 0 0;padding:10px 12px;border-radius:10px}
+.fb.ok{background:var(--okbg);border:2px solid var(--ok)}
+.fb.bad{background:var(--badbg);border:2px solid var(--bad)}
+.fb ul{margin:6px 0 0;padding-left:1.2em}
+.lbl{font-weight:700;margin:10px 0 4px}
+.big{font-size:3.4rem;font-weight:800;margin:0}
+@media (prefers-reduced-motion:no-preference){.cell{transition:background .12s}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>Robot <span>Bucles</span></h1><div class="pills" id="pills"></div></div>
+<div id="app"></div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")};
+
+var ACT={avanzar:"avanzar();",recoger:"recoger();",irA:"irA(x);",sibomba:"if (hayBomba()) continue;",simeta:"if (esMeta()) break;"};
+var KINDS=[["for","for"],["while","while"],["do","do...while"],["of","for...of"]];
+var T=function(l,list){return {l:l,list:list||[]}};
+var LV=[
+{n:"Primeras monedas",kind:"for",story:"Tu robot empieza en la celda 0. Hay 6 monedas seguidas. Recógelas todas con un bucle de máximo 2 bloques.",max:2,acts:["avanzar","recoger"],tests:[T(".cccccc")],hint:"Cada vuelta debe avanzar y luego recoger. ¿Cuántas vueltas necesitas?"},
+{n:"Pasillo misterioso",story:"El pasillo cambia de largo cada vez y no sabes cuánto mide. El robot se prueba en varios pasillos. Recoge todas las monedas sin pisar una celda vacía.",max:2,acts:["avanzar","recoger"],tests:[T(".cccc"),T(".cccccccc"),T(".ccccccc")],hint:"Si el largo cambia, un número fijo de vueltas falla. Usa una condición: mientras haya camino libre."},
+{n:"Moneda en el inicio",story:"Esta vez hay moneda en la celda donde empiezas, incluso en un pasillo de una sola celda. No te dejes ninguna.",max:2,acts:["recoger","avanzar"],tests:[T("cccc"),T("ccccccc"),T("c")],hint:"Con while, si la condición es falsa al inicio, el bloque no corre ni una vez. Y al llegar a la última celda, el while sale antes de recoger. ¿Qué bucle ejecuta primero y evalúa después?"},
+{n:"Lista de misiones",story:"Un mapa te da la lista de celdas con monedas. Hay celdas vacías en medio, así que no puedes caminar todo el pasillo. Salta directo a cada celda de la lista.",max:2,acts:["irA","avanzar","recoger"],tests:[T("..c..c...c",[2,5,9]),T(".c..c.c",[1,4,6])],hint:"Necesitas un bucle que te entregue cada elemento de la lista como x. Luego, ve a x y recoge."},
+{n:"Campo minado",story:"Hay bombas 💣 en el camino. Recoge las monedas hasta la meta 🏁 y detente ahí. No pises más allá de la meta ni recojas una bomba.",max:4,acts:["avanzar","sibomba","recoger","simeta"],tests:[T(".cBccMcc"),T(".BcMcc"),T(".ccBBcMc")],hint:"Orden de la vuelta: avanzar, saltar la bomba con continue, recoger y salir con break al llegar a la meta."}];
+
+var lv=0,prog,tries,stars=[],timer=null,app=$("app");
+function fresh(){prog={kind:LV[lv].kind||"while",n:3,body:[]};tries=0}
+
+function cellHtml(L,w,pos,got,i){
+var c=w.l[i],t=".";
+if(i===pos)t="🤖";else if(c==="B")t="💣";else if((c==="c"||c==="M")&&!got[i])t=c==="M"?"🏁":"🪙";else if(c==="M")t="🏁";else t="·";
+return '<div class="cell'+(i===pos?" me":"")+'">'+t+'<small>'+i+'</small></div>'}
+function track(w,pos,got){return '<div class="track" aria-hidden="true">'+w.l.split("").map(function(_,i){return cellHtml(LV[lv],w,pos,got,i)}).join("")+'</div>'}
+
+function sim(w,P){
+var cells=w.l.split(""),pos=0,got={},trace=[],err=null,x,brk=false,it=0,M=cells.indexOf("M"),need=[];
+cells.forEach(function(c,i){if((c==="c"||c==="M")&&(M<0||i<=M))need.push(i)});
+function snap(){trace.push({pos:pos,got:Object.assign({},got)})}
+function free(){return pos+1<cells.length}
+function act(a){
+if(a==="avanzar"){if(free())pos++}
+else if(a==="recoger"){var c=cells[pos];if(c==="B")err="💥 Recogiste una bomba en la celda "+pos+".";else if((c==="c"||c==="M")&&!got[pos])got[pos]=1;else err="No había moneda que recoger en la celda "+pos+"."}
+else if(a==="irA"){if(x===undefined)err="x solo existe dentro de un for...of.";else pos=x}
+else if(a==="sibomba"){if(cells[pos]==="B")return"c"}
+else if(a==="simeta"){if(cells[pos]==="M"){brk=true;return"b"}}
+if(!err&&M>=0&&pos>M)err="Te pasaste de la meta.";
+snap()}
+function body(){
+if(++it>150){err="♾️ Bucle infinito: algo debe cambiar en cada vuelta para que la condición termine.";return}
+for(var k=0;k<P.body.length&&!err;k++){var r=act(P.body[k]);if(r)return}}
+snap();
+if(!P.body.length)err="El bucle está vacío. Agrega bloques.";
+else if(P.kind==="for"){for(var i=0;i<P.n&&!err&&!brk;i++)body()}
+else if(P.kind==="while"){while(free()&&!err&&!brk)body()}
+else if(P.kind==="do"){do{body()}while(free()&&!err&&!brk)}
+else{for(var j=0;j<w.list.length&&!err&&!brk;j++){x=w.list[j];body()}}
+if(!err){var miss=need.filter(function(i){return !got[i]});if(miss.length)err="Faltaron "+miss.length+" moneda(s) en las celdas "+miss.join(", ")+"."}
+return {ok:!err,err:err,trace:trace,w:w}}
+
+function codeHtml(){
+var h={for:'for (let i = 0; i < <input class="n" id="nn" type="number" min="1" max="12" value="'+prog.n+'" aria-label="número de vueltas"> ; i++) {',
+while:"while (frenteLibre()) {",do:"do {",of:"for (const x of lista) {"}[prog.kind];
+var f=prog.kind==="do"?"} while (frenteLibre());":"}";
+var b=prog.body.map(function(a,i){return '<button data-r="'+i+'" title="Quitar">'+esc(ACT[a])+'</button>'}).join("");
+return '<pre>'+h+'\n'+(b||'  <span style="color:var(--soft)">// toca un bloque para agregarlo</span>\n')+f+'</pre>'}
+
+function render(){
+clearInterval(timer);var L=LV[lv],w=L.tests[0];
+$("pills").innerHTML=LV.map(function(_,i){return '<button class="pill'+(i===lv?" cur":"")+(stars[i]?" win":"")+'" data-l="'+i+'" '+(i>stars.length&&!stars[i]?"disabled":"")+' aria-label="Nivel '+(i+1)+'">'+(i+1)+'</button>'}).join("");
+document.querySelectorAll(".pill").forEach(function(b){b.onclick=function(){lv=+b.dataset.l;fresh();render()}});
+app.innerHTML='<div class="card"><h2>Nivel '+(lv+1)+': '+L.n+'</h2><p>'+L.story+'</p>'+
+(w.list.length?'<p class="lbl" style="margin-top:0">lista = ['+w.list.join(", ")+'] (en otros mundos cambia)</p>':'')+
+'<div id="tk">'+track(w,0,{})+'</div>'+
+'<div class="lbl">1. Elige el bucle</div><div class="kinds" id="kd">'+KINDS.map(function(k){return '<button data-k="'+k[0]+'" class="'+(prog.kind===k[0]?"on":"")+'">'+k[1]+'</button>'}).join("")+'</div>'+
+'<div class="lbl">2. Arma el cuerpo (máx. '+L.max+' bloques)</div><div class="chips" id="pal">'+L.acts.map(function(a){return '<button data-a="'+a+'">+ '+esc(ACT[a])+'</button>'}).join("")+'</div>'+
+'<div id="cd">'+codeHtml()+'</div>'+
+'<div class="row"><button class="primary" id="run">▶ Ejecutar</button><button id="clr">Borrar</button></div><div id="out"></div></div>';
+wire()}
+
+function wire(){
+document.querySelectorAll("#kd button").forEach(function(b){b.onclick=function(){prog.kind=b.dataset.k;render()}});
+document.querySelectorAll("#pal button").forEach(function(b){b.onclick=function(){if(prog.body.length<LV[lv].max){prog.body.push(b.dataset.a);upd()}else $("out").innerHTML='<div class="fb bad">Límite de '+LV[lv].max+' bloques. Quita alguno primero.</div>'}});
+$("clr").onclick=function(){prog.body=[];upd()};
+$("run").onclick=run;bindCode()}
+function bindCode(){
+document.querySelectorAll("#cd pre button").forEach(function(b){b.onclick=function(){prog.body.splice(+b.dataset.r,1);upd()}});
+var nn=$("nn");if(nn)nn.oninput=function(){prog.n=Math.max(1,Math.min(12,+nn.value||1))}}
+function upd(){$("cd").innerHTML=codeHtml();$("out").innerHTML="";bindCode()}
+
+function run(){
+var L=LV[lv],res=L.tests.map(function(w){return sim(w,prog)});tries++;
+var bad=res.filter(function(r){return !r.ok}),show=bad[0]||res[0],i=0,tr=show.trace;
+$("run").disabled=true;
+var sp=tr.length>40?80:230;
+clearInterval(timer);
+timer=setInterval(function(){
+var f=tr[i];$("tk").innerHTML=track(show.w,f.pos,f.got);i++;
+if(i>=tr.length){clearInterval(timer);verdict(res,bad)}},sp)}
+
+function verdict(res,bad){
+var L=LV[lv],o=$("out");$("run").disabled=false;
+var list='<ul>'+res.map(function(r,k){return '<li>Mundo '+(k+1)+': '+(r.ok?"✅ superado":"❌ "+esc(r.err))+'</li>'}).join("")+'</ul>';
+if(bad.length){o.innerHTML='<div class="fb bad"><b>Aún no.</b> '+esc(L.hint)+list+'</div>';return}
+var s=tries===1?3:tries<=3?2:1;if(!stars[lv]||s>stars[lv])stars[lv]=s;
+var last=lv===LV.length-1;
+o.innerHTML='<div class="fb ok"><b>¡Nivel superado! '+"⭐".repeat(s)+'</b>'+list+'<div class="row" style="margin-top:8px"><button class="primary" id="nx">'+(last?"Ver resultado":"Siguiente nivel")+'</button></div></div>';
+$("nx").onclick=function(){if(last)end();else{lv++;fresh();render()}};
+document.querySelectorAll(".pill")[lv].classList.add("win")}
+
+function end(){
+var t=stars.reduce(function(a,b){return a+(b||0)},0),m=LV.length*3;
+$("pills").innerHTML="";
+app.innerHTML='<div class="card"><h2>¡Misión cumplida!</h2><p class="big">'+t+' / '+m+' ⭐</p><p>'+(t>=m-2?"Maestro de los bucles. Elegiste el bucle correcto casi siempre al primer intento.":"Buen trabajo. Repite los niveles con menos estrellas para dominar cuándo usar cada bucle.")+'</p><div class="lbl">Lo que descubriste</div><ul><li><b>for</b>: sabes cuántas vueltas son.</li><li><b>while</b>: depende de una condición que cambia, y puede ejecutarse 0 veces.</li><li><b>do...while</b>: ejecuta primero y evalúa después, mínimo 1 vez.</li><li><b>for...of</b>: recorre los elementos de una lista.</li><li><b>break / continue</b>: salir del bucle o saltar a la siguiente vuelta.</li></ul><button class="primary" id="re">Jugar de nuevo</button></div>';
+$("re").onclick=function(){lv=0;stars=[];fresh();render()}}
+
+fresh();render();
+</script>
+</body>
+</html>
